@@ -1,7 +1,10 @@
-
 .venv/
 .idea/
 __pycache__/
 *.pyc
+
 dados_carteira.json
 dados_carteira.tmp
+
+dados_treinos.json
+dados_treinos.tmp
