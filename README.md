@@ -2,192 +2,240 @@
 
 > Supere quem você era ontem.
 
-## Sobre o projeto
+O Limit Breaker é uma aplicação de organização e desenvolvimento pessoal construída em Python, com foco no gerenciamento financeiro, acompanhamento de treinos e planejamento alimentar.
 
-O Limit Breaker é um projeto pessoal que surgiu da vontade de
-organizar melhor minha rotina e acompanhar minha evolução em
-diferentes áreas da vida.
+Este é meu primeiro projeto pessoal de programação. Ele surgiu da vontade de transformar necessidades da minha rotina em soluções desenvolvidas por mim, colocando em prática os conhecimentos adquiridos durante meus estudos.
 
-Inicialmente, a ideia era desenvolver uma carteira digital para
-administrar meu dinheiro. Conforme fui trabalhando no projeto,
-percebi que poderia aproveitar a mesma aplicação para resolver
-outras necessidades do meu cotidiano.
-
-Foi assim que surgiu a proposta de reunir minhas finanças,
-treinos, estudos, leituras e hábitos em um único aplicativo.
-
-## Motivação
-
-Sou uma pessoa curiosa por natureza e apaixonada por tecnologia.
-Sempre gostei de entender como as coisas funcionam e encontrar
-maneiras de colocar meus conhecimentos em prática.
-
-Como pessoa com deficiência física (PcD), uma das minhas
-principais metas pessoais é conquistar cada vez mais autonomia.
-Os treinos adaptados, por exemplo, fazem parte da minha rotina,
-e acompanhar minha evolução física é algo muito importante
-para mim.
-
-Dessa forma, resolvi unir duas coisas que fazem parte da minha
-vida: meu interesse pelo desenvolvimento pessoal e minha paixão
-pela programação.
-
-O nome Limit Breaker também não foi escolhido por acaso.
-Além de ser uma pequena referência ao meu gosto por animes
-e jogos, representa a ideia de superar meus próprios limites,
-respeitando meu ritmo e valorizando cada conquista.
+O projeto funciona diretamente pelo terminal, possui uma interface em português e utiliza arquivos JSON para armazenar os dados localmente.
 
 ## Funcionalidades
 
-### Minha Carteira
+###  Minha Carteira
 
-- Consulta de saldo
-- Registro de receitas e despesas
-- Histórico de movimentações
-- Categorização de gastos
-- Edição e exclusão de movimentações
-- Ajuste manual de saldo
-- Resumo financeiro mensal
-- Distribuição de despesas por categoria
+- Registro de receitas e despesas.
+- Consulta de saldo disponível.
+- Histórico de movimentações.
+- Edição e exclusão de movimentações.
+- Categorização de despesas.
+- Ajuste manual de saldo.
+- Resumo financeiro mensal.
 
-### Meus Treinos
+###  Planejamento Financeiro
 
-- Cadastro e personalização da rotina semanal
-- Identificação automática do treino do dia
-- Registro de treinos completos e parciais
-- Registro de dias de descanso
-- Histórico de treinamentos
-- Anotações sobre o desempenho
-- Acompanhamento da evolução semanal
+- Definição de limites mensais de gastos.
+- Criação, atualização e exclusão de metas financeiras.
+- Adição e retirada de valores das metas.
+- Acompanhamento percentual do progresso.
+- Consulta de orçamentos de diferentes meses.
+- Identificação de limites ultrapassados.
+- Integração com o saldo atual da carteira.
+- Reconhecimento de metas independentemente de espaços e letras maiúsculas.
+
+Os valores destinados às metas são controlados manualmente e não alteram automaticamente o saldo da carteira.
+
+### ️ Meus Treinos
+
+- Personalização da rotina semanal.
+- Consulta do treino planejado para o dia.
+- Registro de treinos concluídos, parciais e dias de descanso.
+- Histórico de atividades.
+- Edição e exclusão de registros anteriores.
+- Registro de observações.
+- Resumo semanal de desempenho.
+
+###  Progressão de Carga
+
+- Cadastro de exercícios.
+- Registro de cargas em quilogramas.
+- Controle de séries e repetições.
+- Histórico individual por exercício.
+- Comparação entre cargas registradas.
+- Exclusão de registros de carga.
+
+###  Planejamento Alimentar
+
+- Cadastro de refeições e horários.
+- Importação de tabelas alimentares.
+- Visualização prévia antes do salvamento.
+- Edição e exclusão de refeições.
+- Substituição do plano alimentar.
+- Acompanhamento diário das refeições realizadas.
 
 ## Tecnologias utilizadas
 
-- Python 3.13
+- Python 3.13.14
 - JSON
-- ANSI Escape Codes
-- Git e GitHub
+- Git
+- GitHub
+- PyCharm
 
-O projeto utiliza exclusivamente bibliotecas padrão do Python,
-sem a necessidade de instalar dependências externas.
+O projeto utiliza exclusivamente a biblioteca padrão do Python, sem necessidade de instalar dependências externas.
 
 ## Estrutura do projeto
 
-```text
-limit-breaker/
-├── main.py
-├── carteira.py
-├── treinos.py
-├── armazenamento.py
-├── cores.py
-├── .gitignore
-└── README.md
-```
-
 | Arquivo | Responsabilidade |
-|---|---|
-| main.py | Menu principal e integração dos módulos |
-| carteira.py | Gerenciamento financeiro |
-| treinos.py | Organização e acompanhamento dos treinos |
-| armazenamento.py | Leitura e gravação dos dados |
-| cores.py | Identidade visual e formatação do terminal |
+| --- | --- |
+| `main.py` | Menu principal e navegação entre os módulos |
+| `carteira.py` | Gerenciamento das movimentações financeiras |
+| `planejamento.py` | Metas financeiras, orçamento e integração dos módulos |
+| `treinos.py` | Rotina semanal e registros de atividades |
+| `atividades.py` | Controle de cargas e atividades complementares |
+| `dieta.py` | Gerenciamento do plano alimentar |
+| `valores.py` | Conversão e validação de valores numéricos |
+| `armazenamento.py` | Leitura e gravação de arquivos JSON |
+| `cores.py` | Padronização visual da interface no terminal |
+| `.gitignore` | Exclusão de arquivos locais do versionamento |
 
 ## Como executar
 
-Com o Python instalado, clone o repositório:
+### Pré-requisitos
 
-```bash
-git clone https://github.com/joaovmarquesdev/limit-breaker.git
-```
+- Python 3.13 instalado.
+- Terminal ou ambiente de desenvolvimento Python.
 
-Acesse a pasta do projeto:
+### Execução
 
-```bash
-cd limit-breaker
-```
-
-Execute o programa:
+Baixe ou clone o repositório, abra o terminal na pasta do projeto e execute:
 
 ```bash
 python main.py
 ```
 
-Para uma melhor experiência visual, utilize um terminal
-compatível com códigos ANSI e cores RGB.
+O programa apresentará o menu principal com as seguintes opções:
 
-## Armazenamento de dados
+```text
+========================================
+             LIMIT BREAKER
+========================================
 
-Os dados financeiros e os registros de treinamento são
-armazenados localmente em arquivos JSON, criados automaticamente
-durante a utilização do programa.
+Supere quem você era ontem.
 
-Esses arquivos são ignorados pelo Git para evitar a publicação
-de informações pessoais.
+[1] Minha Carteira
+[2] Meus Treinos
+[0] Sair
+```
 
-Atualmente, o gerenciamento financeiro é realizado manualmente,
-sem integração com instituições bancárias.
+Também é possível executar os módulos principais separadamente.
 
-## Histórico de atualizações
+```bash
+python carteira.py
+```
 
-### v0.2.1 - 19/12/2026
+```bash
+python treinos.py
+```
 
-- Implementação do módulo de treinamentos
-- Integração dos módulos pelo menu principal
-- Aprimoramento da carteira digital
-- Implementação de categorias financeiras
-- Edição e exclusão de movimentações
-- Ajuste manual de saldo
-- Implementação de resumos financeiros e semanais
-- Centralização do armazenamento de dados
-- Implementação da identidade visual Crimson
-- Refatoração e organização do código
+## Importação de refeições
 
-### v0.1.0 - 13/12/2026
+Para cadastrar um plano alimentar, acesse:
 
-- Primeira publicação do projeto
-- Desenvolvimento da carteira digital
-- Registro de receitas e despesas
-- Consulta de saldo
-- Histórico de movimentações
-- Armazenamento de dados em JSON
+**Meus Treinos → Plano alimentar → Adicionar refeições**
 
-## Próximas implementações
+As refeições devem seguir o formato abaixo.
 
-- [ ] Planejamento financeiro e metas de economia
-- [ ] Cadastro individual de exercícios
-- [ ] Controle de séries e repetições
-- [ ] Acompanhamento da evolução física
-- [ ] Gerenciamento de leituras
-- [ ] Controle de estudos
-- [ ] Acompanhamento de metas e hábitos
-- [ ] Testes automatizados
-- [ ] Interface gráfica
+```text
+Horário | Refeição | Alimentos e porções
+08:00 | Café da manhã | 2 ovos e 1 banana
+12:30 | Almoço | 150 g de arroz e 120 g de frango
+16:00 | Lanche da tarde | 1 iogurte e 30 g de aveia
+19:30 | Jantar | 150 g de batata-doce e 2 ovos
+FIM
+```
 
-## Aprendizado
+Cada refeição deve ocupar uma linha. Ao finalizar, digite `FIM`, confira a prévia e confirme o salvamento.
 
-Além da utilidade no meu dia a dia, o Limit Breaker também
-é uma forma de acompanhar minha evolução como desenvolvedor.
+O exemplo acima demonstra apenas o formato de importação de dados.
 
-Atualmente, estou aprofundando meus conhecimentos em Python
-através do curso do professor Gustavo Guanabara, do Curso em Vídeo,
-e aproveitando o projeto para aplicar os conhecimentos adquiridos
-e explorar conceitos que ainda não estudei formalmente.
+## Armazenamento e privacidade
 
-Minha intenção é continuar aprimorando o aplicativo conforme
-adquiro novos conhecimentos e identifico novas necessidades
-na minha rotina.
+Os dados são armazenados localmente em arquivos JSON, criados conforme a utilização do programa.
 
-## Sobre mim
+| Arquivo | Dados armazenados |
+| --- | --- |
+| `dados_carteira.json` | Saldo inicial e movimentações financeiras |
+| `dados_treinos.json` | Rotina semanal e histórico de treinos |
+| `dados_planejamento.json` | Metas, limites financeiros, cargas e refeições |
 
-Meu nome é João Victor Marques, sou concluinte de Análise e
-Desenvolvimento de Sistemas e tenho interesse nas áreas de
-desenvolvimento de software, análise de dados e cibersegurança.
+Os arquivos de dados pessoais devem permanecer fora do versionamento por meio do `.gitignore`.
 
-Estou em busca da minha primeira oportunidade profissional
-na área de TI e quero construir minha carreira trabalhando
-com aquilo que sempre despertou minha curiosidade: a tecnologia.
+A aplicação não possui integração bancária, armazenamento em nuvem ou envio automático de informações para serviços externos.
 
-[Meu perfil no GitHub](https://github.com/joaovmarquesdev)
+## Conhecimentos aplicados
+
+Durante o desenvolvimento deste projeto, venho colocando em prática conceitos como:
+
+- Lógica de programação.
+- Estruturas condicionais e de repetição.
+- Funções e parâmetros.
+- Listas, tuplas e dicionários.
+- Manipulação e normalização de strings.
+- Validação de entradas.
+- Tratamento de exceções.
+- Manipulação de datas e horários.
+- Persistência de dados com JSON.
+- Modularização de código.
+- Separação de responsabilidades.
+- Refatoração e reutilização de funções.
+- Testes funcionais.
+- Versionamento com Git e GitHub.
+
+## Evolução do projeto
+
+### Dezembro de 2026 — Primeira versão
+
+O desenvolvimento começou com a criação de uma carteira digital de controle manual, permitindo registrar movimentações financeiras e acompanhar o saldo disponível.
+
+Posteriormente, o projeto recebeu seu segundo módulo, destinado à organização e ao acompanhamento de treinos.
+
+### Dezembro de 2026 — Última atualização do ano
+
+Encerro 2026 com a maior refatoração do Limit Breaker desde o início do seu desenvolvimento.
+
+Nesta atualização, implementei novas funcionalidades e reorganizei a estrutura interna do projeto para facilitar sua manutenção e futuras expansões.
+
+Entre as principais mudanças estão:
+
+- Implementação do planejamento financeiro.
+- Criação de metas e limites mensais de gastos.
+- Implementação da progressão de carga.
+- Desenvolvimento do módulo de planejamento alimentar.
+- Aprimoramento da edição e exclusão de registros.
+- Reorganização e modularização do código.
+- Melhoria das validações e do tratamento de entradas.
+- Padronização da interface no terminal.
+- Aprimoramento da experiência do usuário.
+
+Durante os testes, também identifiquei situações que poderiam dificultar a utilização do programa. Uma delas foi a busca por metas financeiras cadastradas com espaços diferentes dos informados pelo usuário.
+
+A partir disso, implementei a normalização dos nomes, permitindo que entradas como `PS5`, `ps5` e `PS 5` sejam reconhecidas como a mesma meta quando não houver ambiguidade.
+
+Essa atualização representa o encerramento do primeiro ciclo de desenvolvimento do projeto e estabelece a base para as próximas melhorias em 2027.
+
+## Próximos passos — 2027
+
+- [ ] Implementar acompanhamento da evolução do peso corporal.
+- [ ] Desenvolver um sistema de acompanhamento de leituras.
+- [ ] Implementar gerenciamento de estudos.
+- [ ] Criar um sistema de acompanhamento de hábitos.
+- [ ] Personalizar o cardápio alimentar por dia da semana.
+- [ ] Ampliar a cobertura de testes automatizados.
+- [ ] Estudar a utilização de bancos de dados relacionais.
+- [ ] Desenvolver uma interface gráfica.
+
+## Sobre o projeto
+
+O Limit Breaker acompanha minha evolução como estudante e desenvolvedor.
+
+Utilizo este projeto como uma oportunidade para solucionar problemas do cotidiano, consolidar meus conhecimentos em Python e desenvolver progressivamente minha autonomia na programação.
+
+Cada atualização representa uma nova oportunidade de identificar problemas, estudar soluções e melhorar a qualidade do meu código.
 
 ---
 
-Projeto iniciado em dezembro de 2026.
+**Desenvolvido por João Victor Marques**
+
+Estudante de Análise e Desenvolvimento de Sistemas.
+
+📅 Início do projeto: Dezembro de 2026
+
+🔗 [Meu perfil no GitHub](https://github.com/joaovmarquesdev)

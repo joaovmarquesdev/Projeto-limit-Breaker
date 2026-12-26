@@ -7,9 +7,7 @@ def main():
     while True:
         cores.titulo("LIMIT BREAKER")
 
-        print(f"{cores.CINZA}"
-              f"{'Supere quem você era ontem.'.center(50)}"
-              f"{cores.RESET}\n")
+        print(f"{cores.CINZA}Supere quem você era ontem.{cores.RESET}\n")
 
         cores.opcao(1, "Minha Carteira")
         cores.opcao(2, "Meus Treinos")
@@ -17,7 +15,7 @@ def main():
 
         cores.linha()
 
-        escolha = cores.entrada("Escolha uma opção: ")
+        escolha = cores.entrada("Escolha uma opção: ").strip()
 
         if escolha == "1":
             executar_carteira()
@@ -26,7 +24,7 @@ def main():
             executar_treinos()
 
         elif escolha == "0":
-            print("\nAté a próxima!")
+            cores.sucesso("Até a próxima!")
             break
 
         else:
@@ -36,5 +34,6 @@ def main():
 if __name__ == "__main__":
     try:
         main()
+
     except (KeyboardInterrupt, EOFError):
-        print("\nPrograma encerrado.")
+        print("\nAté a próxima!")

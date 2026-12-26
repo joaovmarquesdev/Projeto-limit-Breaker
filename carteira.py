@@ -1,123 +1,75 @@
-import cores
 from datetime import datetime
-from decimal import Decimal
 from pathlib import Path
-from armazenamento import carregar_json, salvar_json
 
+import cores
+import planejamento
+from armazenamento import carregar_json, salvar_json
+from planejamento import confirmar, dinheiro as moeda, entrada, ler_valor
 
 ARQUIVO = Path(__file__).with_name("dados_carteira.json")
 DATA = "%d/%m/%Y %H:%M"
 AJUSTE = "Ajuste de saldo"
+SINAL = {"receita": 1, "despesa": -1}
+
+OPCOES = (
+    "Registrar receita",
+    "Registrar despesa",
+    "Histórico de movimentações",
+    "Editar movimentação",
+    "Excluir movimentação",
+    "Ajustar saldo",
+    "Resumo financeiro mensal",
+    "Planejamento financeiro"
+)
 
 
-def moeda(valor):
-    texto = f"{Decimal(valor) / 100:.2f}"
-    return "R$ " + texto.replace(".", ",")
+def carregar():
+    if not ARQUIVO.exists():
+        inicial = ler_valor("Saldo inicial", 0)
 
+        salvar_json(ARQUIVO, {
+            "saldo_inicial": inicial,
+            "movimentacoes": []
+        })
 
-def ler_valor(mensagem, minimo=1):
-    while True:
-        texto = cores.entrada(mensagem).replace(",", ".")
-        partes = texto.split(".")
+    dados = carregar_json(ARQUIVO)
 
-        if len(partes) <= 2 and len(partes[0]) <= 9:
-            if all(p.isascii() and p.isdigit() for p in partes):
-                if len(partes) == 1 or len(partes[1]) <= 2:
-                    valor = int(Decimal(texto) * 100)
+    if type(dados["saldo_inicial"]) is not int:
+        raise ValueError("Saldo inicial inválido.")
 
-                    if valor >= minimo:
-                        return valor
+    if not isinstance(dados["movimentacoes"], list):
+        raise ValueError("Histórico inválido.")
 
-        cores.erro("Digite um valor válido.")
+    for item in dados["movimentacoes"]:
+        if item["tipo"] not in SINAL or type(item["valor"]) is not int or item["valor"] <= 0:
+            raise ValueError("Movimentação inválida.")
+
+        datetime.strptime(item["data"], DATA)
+
+    return dados
 
 
 def saldo(dados):
     total = dados["saldo_inicial"]
 
     for item in dados["movimentacoes"]:
-        if item["tipo"] == "receita":
-            total += item["valor"]
-        elif item["tipo"] == "despesa":
-            total -= item["valor"]
-        else:
-            raise ValueError("Tipo de movimentação inválido.")
+        total += SINAL[item["tipo"]] * item["valor"]
 
     return total
 
 
-def carregar():
-    if ARQUIVO.exists():
-        dados = carregar_json(ARQUIVO)
-
-        if type(dados["saldo_inicial"]) is not int:
-            raise ValueError("Saldo inicial inválido.")
-
-        if not isinstance(dados["movimentacoes"], list):
-            raise ValueError("Histórico inválido.")
-
-        for item in dados["movimentacoes"]:
-            if type(item["valor"]) is not int or item["valor"] <= 0:
-                raise ValueError("Valor inválido no histórico.")
-
-            datetime.strptime(item["data"], DATA)
-
-        return dados
-
-    inicial = ler_valor("Saldo inicial: R$ ", 0)
-
-    dados = {
-        "saldo_inicial": inicial,
-        "movimentacoes": []
-    }
-
-    salvar_json(ARQUIVO, dados)
-    return dados
-
-
-def salvar(dados, movimentos):
+def salvar(dados, movimentos, mensagem):
     novo = dados.copy()
     novo["movimentacoes"] = movimentos
 
     if saldo(novo) < 0:
-        cores.erro("Saldo insuficiente para essa alteração.")
+        cores.erro("Essa alteração deixaria o saldo negativo.")
         return
 
     salvar_json(ARQUIVO, novo)
     dados.update(novo)
 
-    cores.sucesso("Alteração salva com sucesso.")
-
-
-def registrar(dados, tipo, valor=None):
-    if valor is None:
-        cores.titulo(f"REGISTRAR {tipo.upper()}")
-
-        valor = ler_valor("Valor: R$ ")
-
-        if tipo == "despesa" and valor > saldo(dados):
-            cores.erro("Saldo insuficiente.")
-            return
-
-        descricao = cores.entrada("Descrição: ") or "Sem descrição"
-        categoria = cores.entrada("Categoria: ") or "Outros"
-
-        if categoria.casefold() == AJUSTE.casefold():
-            cores.erro("Categoria reservada para ajustes.")
-            return
-
-    else:
-        descricao = "Conciliação manual"
-        categoria = AJUSTE
-
-    movimento = {
-        "tipo": tipo,
-        "valor": valor,
-        "descricao": descricao,
-        "categoria": categoria,
-        "data": datetime.now().strftime(DATA)
-    }
-
-    salvar(dados, dados["movimentacoes"] + [movimento])
+    cores.sucesso(mensagem)
 
 
 def historico(dados):
@@ -125,93 +77,103 @@ def historico(dados):
 
     if not dados["movimentacoes"]:
         print("Nenhuma movimentação registrada.")
-        return
 
     for numero, item in enumerate(dados["movimentacoes"], 1):
         categoria = item.get("categoria", "Outros")
+        sinal = "+" if item["tipo"] == "receita" else "-"
+        cor = cores.VERDE if sinal == "+" else cores.VERMELHO
 
         if categoria == AJUSTE:
             cor = cores.CINZA
-        elif item["tipo"] == "receita":
-            cor = cores.VERDE
-        else:
-            cor = cores.VERMELHO
 
-        sinal = "+" if item["tipo"] == "receita" else "-"
-
-        print(f"\n{cores.CRIMSON}[{numero}]{cores.RESET} "
-              f"{item['descricao']}")
-
+        print(f"{cores.CRIMSON}[{numero}]{cores.RESET} {item['descricao']}")
         print(f"{cor}{sinal} {moeda(item['valor'])}{cores.RESET}")
         print(f"{cores.CINZA}{item['data']} | {categoria}{cores.RESET}")
 
         cores.linha()
 
 
-def alterar(dados, escolha):
-    historico(dados)
+def movimentar(dados, escolha):
     movimentos = dados["movimentacoes"].copy()
+    aviso = ""
 
-    if not movimentos:
-        return
+    if escolha in ("1", "2"):
+        tipo = "receita" if escolha == "1" else "despesa"
 
-    numero = cores.entrada("Número da movimentação (0 para voltar): ")
+        item = {
+            "tipo": tipo,
+            "data": datetime.now().strftime(DATA)
+        }
 
-    if numero == "0":
-        return
+        movimentos.append(item)
 
-    if not numero.isascii() or not numero.isdigit() or len(numero) > 9:
-        cores.erro("Número inválido.")
-        return
+    else:
+        historico(dados)
 
-    indice = int(numero) - 1
+        if not movimentos:
+            return
 
-    if not 0 <= indice < len(movimentos):
-        cores.erro("Movimentação não encontrada.")
-        return
+        texto = entrada("Número da movimentação (0 para voltar): ")
 
-    if escolha == "4":
+        if texto == "0":
+            return
+
+        indice = int(texto) - 1 if texto.isdecimal() and len(texto) <= 9 else -1
+
+        if not 0 <= indice < len(movimentos):
+            raise ValueError("Movimentação não encontrada.")
+
         item = movimentos[indice].copy()
+        resumo_item = f"{item['descricao']} | {moeda(item['valor'])}"
+
+        if escolha == "5":
+            confirmar(f"Excluir {resumo_item}?")
+
+            movimentos.pop(indice)
+
+            salvar(dados, movimentos, f"Exclusão concluída: {resumo_item}")
+            return
 
         if item.get("categoria") == AJUSTE:
-            cores.erro("Utilize a opção de ajuste de saldo.")
-            return
+            raise ValueError("Use a opção Ajustar saldo.")
 
-        cores.titulo("EDITAR MOVIMENTAÇÃO")
-
-        item["valor"] = ler_valor("Novo valor: R$ ")
-
-        descricao = cores.entrada("Nova descrição (Enter para manter): ")
-        categoria = cores.entrada("Nova categoria (Enter para manter): ")
-
-        if categoria.casefold() == AJUSTE.casefold():
-            cores.erro("Categoria reservada para ajustes.")
-            return
-
-        item["descricao"] = descricao or item["descricao"]
-        item["categoria"] = categoria or item.get("categoria", "Outros")
+        print("Editando:", resumo_item)
 
         movimentos[indice] = item
+        aviso = " (Enter para manter)"
 
-    elif escolha == "5":
-        resposta = cores.entrada("Confirmar exclusão? (s/n): ")
+    item["valor"] = ler_valor("Valor", manter=item.get("valor"))
 
-        if resposta.lower() != "s":
-            print("Exclusão cancelada.")
-            return
+    if escolha == "2" and item["valor"] > saldo(dados):
+        raise ValueError("Saldo insuficiente para esse valor.")
 
-        movimentos.pop(indice)
+    descricao = entrada(f"Descrição{aviso}: ")
+    categoria = entrada(f"Categoria{aviso}: ")
 
-    salvar(dados, movimentos)
+    while planejamento.chave(categoria) == planejamento.chave(AJUSTE):
+        cores.erro("Categoria reservada para ajustes.")
+        categoria = entrada(f"Categoria{aviso}: ")
+
+    item["descricao"] = descricao or item.get("descricao", "Sem descrição")
+    item["categoria"] = categoria or item.get("categoria", "Outros")
+
+    acao = "atualizada" if escolha == "4" else "registrada"
+
+    salvar(
+        dados,
+        movimentos,
+        f"{item['tipo'].capitalize()} {acao}: {moeda(item['valor'])}"
+    )
 
 
 def ajustar(dados):
-    cores.titulo("AJUSTE DE SALDO")
+    cores.titulo("AJUSTAR SALDO")
 
-    print("Saldo registrado:", moeda(saldo(dados)))
+    atual = saldo(dados)
 
-    atual = ler_valor("Saldo correto: R$ ", 0)
-    diferenca = atual - saldo(dados)
+    print("Saldo registrado:", moeda(atual))
+
+    diferenca = ler_valor("Saldo correto", 0) - atual
 
     if diferenca == 0:
         cores.sucesso("O saldo já está correto.")
@@ -219,58 +181,57 @@ def ajustar(dados):
 
     print("Diferença:", moeda(diferenca))
 
-    resposta = cores.entrada("Confirmar ajuste? (s/n): ")
+    confirmar("Confirmar ajuste?")
 
-    if resposta.lower() == "s":
-        tipo = "receita" if diferenca > 0 else "despesa"
-        registrar(dados, tipo, abs(diferenca))
+    item = {
+        "tipo": "receita" if diferenca > 0 else "despesa",
+        "valor": abs(diferenca),
+        "categoria": AJUSTE,
+        "descricao": "Conciliação manual",
+        "data": datetime.now().strftime(DATA)
+    }
+
+    mensagem = f"Saldo ajustado para {moeda(atual + diferenca)}."
+
+    salvar(dados, dados["movimentacoes"] + [item], mensagem)
 
 
 def resumo(dados):
     mes = datetime.now().strftime("%m/%Y")
 
-    receitas = 0
-    despesas = 0
-    ajustes = 0
+    receitas = ajustes = 0
     categorias = {}
 
     for item in dados["movimentacoes"]:
-        data = datetime.strptime(item["data"], DATA)
-
-        if data.strftime("%m/%Y") != mes:
+        if datetime.strptime(item["data"], DATA).strftime("%m/%Y") != mes:
             continue
 
         valor = item["valor"]
         categoria = item.get("categoria", "Outros")
 
         if categoria == AJUSTE:
-            if item["tipo"] == "receita":
-                ajustes += valor
-            else:
-                ajustes -= valor
+            ajustes += SINAL[item["tipo"]] * valor
 
         elif item["tipo"] == "receita":
             receitas += valor
 
         else:
-            despesas += valor
+            categoria = " ".join(categoria.split()).casefold()
             categorias[categoria] = categorias.get(categoria, 0) + valor
+
+    despesas = sum(categorias.values())
 
     cores.titulo(f"RESUMO FINANCEIRO | {mes}")
 
     print(f"{cores.VERDE}Receitas: {moeda(receitas)}{cores.RESET}")
     print(f"{cores.VERMELHO}Despesas: {moeda(despesas)}{cores.RESET}")
 
-    print(f"Resultado mensal: {moeda(receitas - despesas)}")
-    print(f"Ajustes de saldo: {moeda(ajustes)}")
-    print(f"Saldo disponível: {moeda(saldo(dados))}")
+    print("Resultado mensal:", moeda(receitas - despesas))
+    print("Ajustes de saldo:", moeda(ajustes))
+    print("Saldo disponível:", moeda(saldo(dados)))
 
-    if categorias:
-        cores.linha()
-        print("Despesas por categoria:\n")
-
-        for categoria, valor in categorias.items():
-            print(f"{categoria}: {moeda(valor)}")
+    for categoria, valor in categorias.items():
+        print(f"  {categoria.capitalize()}: {moeda(valor)}")
 
 
 def executar_carteira():
@@ -280,44 +241,52 @@ def executar_carteira():
         while True:
             cores.titulo("MINHA CARTEIRA")
 
-            print(f"\nSaldo disponível: "
-                  f"{cores.VERDE}{moeda(saldo(dados))}{cores.RESET}\n")
+            print(f"Saldo disponível: {cores.VERDE}{moeda(saldo(dados))}{cores.RESET}")
 
-            cores.opcao(1, "Registrar receita")
-            cores.opcao(2, "Registrar despesa")
-            cores.opcao(3, "Histórico de movimentações")
-            cores.opcao(4, "Editar movimentação")
-            cores.opcao(5, "Excluir movimentação")
-            cores.opcao(6, "Ajustar saldo")
-            cores.opcao(7, "Resumo financeiro mensal")
+            for numero, texto in enumerate(OPCOES, 1):
+                cores.opcao(numero, texto)
+
             cores.opcao(0, "Voltar")
-
             cores.linha()
 
-            escolha = cores.entrada("Escolha uma opção: ")
+            print("Use /voltar para cancelar uma operação.")
 
-            if escolha == "1":
-                registrar(dados, "receita")
-            elif escolha == "2":
-                registrar(dados, "despesa")
-            elif escolha == "3":
-                historico(dados)
-            elif escolha in ("4", "5"):
-                alterar(dados, escolha)
-            elif escolha == "6":
-                ajustar(dados)
-            elif escolha == "7":
-                resumo(dados)
-            elif escolha == "0":
-                break
-            else:
-                cores.erro("Opção inválida.")
+            try:
+                escolha = entrada("Escolha uma opção: ")
+
+                if escolha == "0":
+                    break
+
+                elif escolha in ("1", "2", "4", "5"):
+                    cores.titulo(OPCOES[int(escolha) - 1].upper())
+                    movimentar(dados, escolha)
+
+                elif escolha == "3":
+                    historico(dados)
+
+                elif escolha == "6":
+                    ajustar(dados)
+
+                elif escolha == "7":
+                    resumo(dados)
+
+                elif escolha == "8":
+                    consulta = dados.copy()
+                    consulta["saldo_atual"] = saldo(dados)
+
+                    planejamento.executar("financeiro", consulta)
+
+                else:
+                    cores.erro("Opção inválida.")
+
+            except (ValueError, OSError) as erro:
+                cores.erro(str(erro))
 
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as erro:
         cores.erro(f"Erro na carteira: {erro}")
 
     except (KeyboardInterrupt, EOFError):
-        print("\nCarteira encerrada.")
+        print("Carteira encerrada.")
 
 
 if __name__ == "__main__":
